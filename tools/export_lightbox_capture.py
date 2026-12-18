@@ -54,7 +54,6 @@ def _lighting(scene: dict[str, Any]) -> list[str]:
     lit = env.get("lightboxLighting")
     if isinstance(lit, str) and lit.strip():
         return [lit.strip()]
-    # Light hints are not 1:1; collect explicit hints, else default.
     hints = []
     for light in scene.get("lights") or []:
         h = light.get("lightboxWeather")
@@ -97,7 +96,6 @@ def export_scene(scene: dict[str, Any], *, name: str | None = None, strict: bool
 
     ref = actor.get("referenceBody")
     if ref not in SUPPORTED_REF:
-        # Infer: armor sex or default male for body-based capture.
         ref = (actor.get("armorRecord") or {}).get("sex") or "m"
         if ref not in SUPPORTED_REF:
             ref = "m"
@@ -155,7 +153,6 @@ def export_scene(scene: dict[str, Any], *, name: str | None = None, strict: bool
             "ground": bool(armor.get("ground")),
         }
     else:
-        # Pick first weapon/body mesh asset as a capture target.
         for aid in (actor.get("weaponAssetIds") or []) + (actor.get("bodyAssetIds") or []) + (actor.get("outfitAssetIds") or []):
             asset = _find_asset(scene, aid)
             if not asset:
