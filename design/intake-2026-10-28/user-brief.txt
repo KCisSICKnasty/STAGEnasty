@@ -1,0 +1,86 @@
+"StageRight - External Studio Composer" is a standalone, out-of-game desktop application and asset-bridge that lets modders visually compose, light, and pose complex screenshot scenes using Fallout 4 assets directly on their desktop, generating optimized, instant-boot scene-injection profiles.
+Since the live creation engine must run to capture authentic in-game shaders and lighting setups, this tool completely eliminates the tedious trial-and-error of launching the game to test placements, adjusting coordinates via console, and restarting.
+🛠️ Core Architecture & Scene Composition
+
+* Direct BA2 Archive Linking: Links directly to your game's data folders to read character models, armor, weapons, and static world objects without manual exporting.
+* Visual Drag-and-Drop Canvas: Features a lightweight, hardware-accelerated 3D viewport to position actors, props, and backdrops.
+* Precision Transform Controls: Utilizes standard 3D workspace handles (Translate, Rotate, Scale) to precisely position objects without typing raw coordinates.
+* Sub-Mesh Asset Snapping: Snaps armor pieces, weapon modifications, and custom gear directly onto selected character skeletons instantly.
+
+🎭 Pose & Expression Composition
+
+* HKX Animation Splicing: Loads vanilla and modded `.hkx` skeleton rigs to preview specific animation frames.
+* Skeletal Bone Rigging: Adjusts individual joints, limbs, and fingers manually via a simple slider interface.
+* Morph & Expression Sliders: Accesses FaceGen morphs directly to tune character expressions, eye directions, and mouth shapes out of the game.
+* Preset Pose Libraries: Saves custom poses to an external library file to quickly apply them across different characters.
+
+💡 Virtual Lighting & Camera Rigging
+
+* Omni and Spotlight Placement: Places custom light sources in the 3D grid with adjustable radius, intensity, and hex color values.
+* Three-Point Studio Templates: Features quick-toggle setups for classic cinematic lighting (Key, Fill, and Rim lights).
+* Camera Sensor Emulation: Configures exact Field of View (FOV), lens tilt, and camera coordinates visually.
+* Depth of Field Preview: Simulates focal distance and blur intensities to lock in the framing before launching the engine.
+
+🚀 Instant-Engine Injection Framework
+
+* One-Click Boot Profile: Compiles the complete scene data (coordinates, lighting refs, actor IDs, poses) into a single configuration file.
+* Command-Line Engine Bypass: Launches Fallout 4 directly into a completely empty, highly optimized cell (like a black box photo studio) using specific command-line arguments.
+* Automated Console Execution: Executes a generated script on startup to spawn the actors, force their custom poses, set the exact lighting parameters, and position the player camera instantly.
+* Hot-Reload Syncing: Keeps the external software running so you can tweak a position on your desktop, press a hotkey, and watch the live game engine update the scene instantly.
+
+Would you like to explore how the database structure would index mod-added armor assets, or look into the specific command-line arguments needed to bypass the main menu for an instant-boot scene?
+
+Integrating StageRight seamlessly with Mod Organizer 2 (MO2) is critical because the studio app must accurately preview modded assets (custom hair, body meshes, armor, and textures) that only exist within MO2's isolated virtual file system (VFS). [[1](https://www.youtube.com/watch?v=VaFN2nAkGh0), [2](https://www.nexusmods.com/skyrimspecialedition/articles/11684)]
+1. The Virtual Directory Bridge (The Reading Phase)
+Because MO2 does not actually place files into the `Fallout 4\Data` folder, StageRight cannot read them natively if launched from the desktop. [[1](https://www.nexusmods.com/skyrimspecialedition/articles/11684)]
+
+* Registered Executable: You add StageRight to MO2's executable dropdown panel (`Modify Executables`).
+* VFS Hooking: When launched through MO2, StageRight inherits MO2’s virtual data layer. Its archive parser can automatically map out and search the virtualized `Data/` folder to hook directly into active `.ba2` textures and `.esp/.esm` plugin files exactly as the game would see them. [[1](https://dyndolod.info/Help/Command-Line-Argument), [2](https://www.youtube.com/watch?v=mqjzxQ7D-ZQ), [3](https://www.youtube.com/watch?v=qOCAo5RTgso&t=5), [4](https://www.nexusmods.com/skyrimspecialedition/articles/11684)]
+
+2. Auto-Detecting Modded Skeletons and Morphs
+
+* Profile Synchronization: StageRight reads MO2’s active `modlist.txt` and `plugins.txt` from the currently selected MO2 profile folder.
+* Asset Prioritization: If you have custom body replacers (like CBBE) or physics skeletons (like CBPC) active in your MO2 left pane, StageRight instantly overrides the vanilla base assets in its 3D viewport, preventing clipping or distortion when you pose the actors. [[1](https://www.youtube.com/watch?v=qOCAo5RTgso&t=5), [2](https://dyndolod.info/Help/Command-Line-Argument), [3](https://www.youtube.com/watch?v=VaFN2nAkGh0)]
+
+3. The Instant-Engine Launch Pipeline (The Injection Phase)
+When the user clicks "Inject Studio & Boot" in StageRight, it handles the automated launch sequence using MO2's command-line interface arguments to load the game engine instantly into a photo cell: [[1](https://fallout.fandom.com/wiki/Fallout_4_cell_ID), [2](https://dyndolod.info/Help/Command-Line-Argument)]
+
+```
+                     ┌───────────────────┐
+                     │    StageRight     │
+                     │ (Standalone App)  │
+                     └─────────┬─────────┘
+                               │ Compiles studio configuration
+                               ▼
+ ┌───────────────────────────────────────────────────────────┐
+ │                       MO2 CLI Hook                        │
+ │ Arguments: ModOrganizer.exe -p "Photography" -e "f4se"    │
+ └─────────────────────────────┬─────────────────────────────┘
+                               │ Mounts Virtual File System
+                               ▼
+ ┌───────────────────────────────────────────────────────────┐
+ │                     Fallout 4 Engine                      │
+ │ Bypasses menus straight into optimized photography cell  │
+ └───────────────────────────────────────────────────────────┘
+
+```
+
+* Automated Arguments: StageRight triggers MO2's CLI backend to launch the game using the active mod configuration (`ModOrganizer.exe -p "YourProfile" -e "f4se_loader.exe"`).
+* Bypassing the Main Menu: StageRight appends specific engine flags to push the executable straight past the intros and into a void cell:
+`f4se_loader.exe -DefaultCfs -loadcell StudioVoidCell`
+* Dynamic Script Execution: Simultaneously, StageRight drops a temporary macro runtime file named `stageright_inject.txt` straight into the virtualized directory. The engine triggers this text file on initialization:
+text
+
+```
+tai; tcai; tgm; tfc 1; tm;
+bat stageright_scene_coordinates;
+
+```
+
+Use code with caution.
+(This immediately freezes all AI processors, toggles God Mode, detaches the free camera, hides the UI, and builds the visual scene using coordinates passed out of the app). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=552378700), [2](https://dyndolod.info/Help/Command-Line-Argument), [3](https://www.reddit.com/r/skyrimmods/comments/1h45tw6/mo2_arguments/), [4](https://fallout.fandom.com/wiki/Fallout_4_cell_ID), [5](https://www.youtube.com/watch?v=V1KXmI4eEfY&t=438), [6](https://www.nexusmods.com/fallout4/mods/44651), [7](https://fallout.wiki/wiki/Console_Commands_(Fallout_4)/Scripts), [8](https://www.youtube.com/watch?v=w3D64em-ibQ&t=188)]
+
+4. Live Hot-Reload Interoperability
+While the game engine is actively running the injected cell, StageRight utilizes a Shared Memory mapped file or local WebSocket connection.
+If you modify a light source brightness slider or nudge a shoulder bone inside StageRight's external panel, the program immediately overwrites the live runtime buffer data. A lightweight background script (`StageRight_Listener.pex`) active inside the game updates the transform coordinates of the target actor or reference object instantly, bypassing the need to restart the game engine for small frame adjustments.
+Should we dive into how the StageRight interface lists and filters modded items by their MO2 mod names, or design the hotkey system used to trigger the script updates live in-game?

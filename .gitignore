@@ -1,0 +1,14 @@
+STAGEnasty.exe
+build/
+dist/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.dll
+*.pdb
+*.zip
+*.7z
+*.log
+.DS_Store
+Thumbs.db

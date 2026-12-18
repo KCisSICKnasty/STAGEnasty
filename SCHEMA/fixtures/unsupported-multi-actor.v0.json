@@ -1,0 +1,13 @@
+﻿{
+  "specVersion": "stagenasty.scene.v0",
+  "id": "unsupported-multi-actor",
+  "name": "Unsupported multi-actor",
+  "assets": [],
+  "actors": [
+    {"actorId":"a1","name":"A1","referenceBody":"m","pose":{"mode":"bind"},"transform":{"position":[0,0,0],"rotationEulerDeg":[0,0,0],"scale":[1,1,1]}},
+    {"actorId":"a2","name":"A2","referenceBody":"f","pose":{"mode":"bind"},"transform":{"position":[50,0,0],"rotationEulerDeg":[0,0,0],"scale":[1,1,1]}}
+  ],
+  "props": [{"propId":"p1","assetId":"x","transform":{"position":[0,0,0],"rotationEulerDeg":[0,0,0],"scale":[1,1,1]}}],
+  "cameras": [{"cameraId":"c1","lightboxPreset":"three","transform":{"position":[0,0,0],"rotationEulerDeg":[0,0,0],"scale":[1,1,1]},"active":true}],
+  "lights": [{"lightId":"l1","type":"spot","transform":{"position":[0,0,50],"rotationEulerDeg":[-90,0,0],"scale":[1,1,1]},"color":"#FFAA88","intensity":2,"radius":200}]
+}

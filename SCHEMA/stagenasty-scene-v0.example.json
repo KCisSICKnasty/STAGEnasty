@@ -1,0 +1,96 @@
+{
+  "specVersion": "stagenasty.scene.v0",
+  "id": "pressure-washer-flamer-review",
+  "name": "Pressure Washer flamer-ready review (concept mapping)",
+  "description": "Example STAGEnasty scene that maps toward a FO4 Lightbox capture. Asset paths/provenance are illustrative; verify before reuse.",
+  "createdAt": "2026-11-09T00:00:00Z",
+  "updatedAt": "2026-11-09T00:00:00Z",
+  "source": {
+    "mo2Profile": "example-profile",
+    "loadOrderSnapshot": ["Fallout4.esm"]
+  },
+  "renderTarget": {
+    "engine": "lightbox",
+    "width": 1600,
+    "height": 1200,
+    "supersampling": 1,
+    "frame": "body"
+  },
+  "assets": [
+    {
+      "assetId": "mesh-pressure-washer",
+      "kind": "nif",
+      "filePath": "D:/Claude/appliance weapons/build/pressure-washer/release-stage/Data/meshes/...",
+      "provenance": { "sourceKind": "generated", "modName": "Reappliances - The Abraxo Pressure Washer", "permissionState": "original", "notes": "Example path placeholder; use actual shipped path." }
+    }
+  ],
+  "actors": [
+    {
+      "actorId": "actor-ref-male",
+      "name": "Reference male",
+      "referenceBody": "m",
+      "outfitPreset": "vault",
+      "bodyAssetIds": [],
+      "outfitAssetIds": [],
+      "weaponAssetIds": ["mesh-pressure-washer"],
+      "pose": {
+        "mode": "lightbox-clip",
+        "clipId": "weapon_flamer_ready",
+        "inPlace": true,
+        "notes": "Local Lightbox patch used in Pressure Washer review added this clip id; upstream Lightbox 1.1.0 may require custom clip handling."
+      },
+      "transform": { "position": [0, 0, 0], "rotationEulerDeg": [0, 0, 0], "scale": [1, 1, 1] },
+      "visible": true
+    }
+  ],
+  "props": [],
+  "cameras": [
+    {
+      "cameraId": "cam-three-quarter",
+      "label": "Three quarter",
+      "lightboxPreset": "three",
+      "transform": { "position": [0, 0, 0], "rotationEulerDeg": [0, 0, 0], "scale": [1, 1, 1] },
+      "fovYDeg": 55,
+      "active": true
+    }
+  ],
+  "lights": [
+    {
+      "lightId": "light-studio",
+      "type": "ambient",
+      "transform": { "position": [0, 0, 0], "rotationEulerDeg": [0, 0, 0], "scale": [1, 1, 1] },
+      "color": "#FFFFFF",
+      "intensity": 1,
+      "enabled": true,
+      "lightboxWeather": "studio"
+    }
+  ],
+  "environment": {
+    "mode": "lightbox-preset",
+    "lightboxLighting": "noon",
+    "background": "neutral"
+  },
+  "exports": {
+    "lightboxCapture": {
+      "conceptualMapping": {
+        "file": "<asset filePath or --nif data path>",
+        "ref": "m",
+        "outfit": "vault",
+        "pose": "weapon_flamer_ready",
+        "worn": "yes",
+        "lighting": "noon",
+        "cameras": "three",
+        "frame": "body",
+        "size": "1600x1200",
+        "ss": 1,
+        "fov": 55
+      },
+      "note": "Exporter must translate STAGEnasty fields into actual Lightbox capture.py arguments / server capture spec. Not all fields have direct Lightbox equivalents."
+    },
+    "gameInjection": {
+      "status": "not-implemented",
+      "requiresKcApproval": true,
+      "note": "Future: void cell, UI hide, pose/light/camera/actor injection, screenshot. No game launch performed."
+    }
+  }
+}

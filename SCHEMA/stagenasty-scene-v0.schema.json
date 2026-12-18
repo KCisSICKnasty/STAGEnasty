@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sicknasty.local/stagenasty/scene-v0.schema.json",
+  "title": "STAGEnasty Scene Spec v0 (draft)",
+  "description": "Draft composition format for the STAGEnasty external studio composer. Not a stable API. Intended to export to FO4 Lightbox capture specs and, later, to an in-game injection payload (KC go-ahead required for game execution).",
+  "type": "object",
+  "required": ["specVersion", "id", "name", "assets", "actors", "cameras", "lights"],
+  "properties": {
+    "specVersion": { "const": "stagenasty.scene.v0" },
+    "id": { "type": "string", "description": "Stable scene id/slug." },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "source": {
+      "type": "object",
+      "description": "Authoring context; never store credentials.",
+      "properties": {
+        "game": { "type": "string", "description": "Fallout 4 install root, if known." },
+        "mo2Instance": { "type": "string" },
+        "mo2Profile": { "type": "string" },
+        "loadOrderSnapshot": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "renderTarget": {
+      "type": "object",
+      "description": "Default output/capture settings; can be overridden by exporters.",
+      "properties": {
+        "engine": { "enum": ["lightbox", "game-void-cell"], "default": "lightbox" },
+        "width": { "type": "integer", "minimum": 1, "default": 1600 },
+        "height": { "type": "integer", "minimum": 1, "default": 1200 },
+        "supersampling": { "type": "number", "minimum": 1, "default": 1 },
+        "frame": { "enum": ["item", "body", "scene"], "default": "scene" }
+      },
+      "additionalProperties": true
+    },
+    "assets": {
+      "type": "array",
+      "description": "Resolved asset references with provenance. Every asset used by actors/props should appear here.",
+      "items": { "$ref": "#/$defs/assetRef" }
+    },
+    "actors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/actor" }
+    },
+    "props": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/prop" }
+    },
+    "cameras": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/camera" }
+    },
+    "lights": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/light" }
+    },
+    "environment": { "$ref": "#/$defs/environment" },
+    "exports": {
+      "type": "object",
+      "description": "Derived exporter payloads/cache hints; safe to omit.",
+      "properties": {
+        "lightboxCapture": { "type": "object" },
+        "gameInjection": { "type": "object" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "transform": {
+      "type": "object",
+      "properties": {
+        "position": { "$ref": "#/$defs/vec3", "default": [0, 0, 0] },
+        "rotationEulerDeg": { "$ref": "#/$defs/vec3", "default": [0, 0, 0] },
+        "scale": { "$ref": "#/$defs/vec3", "default": [1, 1, 1] }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Where an asset came from and whether reuse/shipping is cleared. Do not infer permission from presence.",
+      "properties": {
+        "sourceKind": { "enum": ["vanilla", "dlc", "creation", "mod", "loose-file", "generated", "unknown"] },
+        "plugin": { "type": "string" },
+        "archive": { "type": "string" },
+        "modName": { "type": "string" },
+        "modId": { "type": "string" },
+        "path": { "type": "string" },
+        "permissionState": { "enum": ["cleared", "restricted", "unreviewed", "original", "unknown"], "default": "unreviewed" },
+        "credit": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "assetRef": {
+      "type": "object",
+      "required": ["assetId", "kind"],
+      "properties": {
+        "assetId": { "type": "string" },
+        "kind": { "enum": ["nif", "hkx", "bgsm", "bgem", "dds", "plugin-record", "skeleton", "other"] },
+        "dataPath": { "type": "string", "description": "Path inside Data/VFS, backslashes or slashes normalized by tooling." },
+        "filePath": { "type": "string", "description": "Absolute/local file path for fresh exports; dev/capture use." },
+        "record": {
+          "type": "object",
+          "description": "Optional plugin record resolution (e.g. ARMO/WEAP/NPC_).",
+          "properties": {
+            "formType": { "type": "string" },
+            "formId": { "type": "string" },
+            "editorId": { "type": "string" },
+            "plugin": { "type": "string" }
+          },
+          "additionalProperties": true
+        },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      },
+      "additionalProperties": true
+    },
+    "pose": {
+      "type": "object",
+      "properties": {
+        "mode": { "enum": ["lightbox-clip", "bind", "hkx-clip", "bone-overrides"], "default": "lightbox-clip" },
+        "clipId": { "type": "string", "description": "Lightbox CLIP id or app-defined clip id." },
+        "hkxPath": { "type": "string" },
+        "inPlace": { "type": "boolean" },
+        "frame": { "type": "number" },
+        "boneOverrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["bone"],
+            "properties": {
+              "bone": { "type": "string" },
+              "rotationEulerDeg": { "$ref": "#/$defs/vec3" },
+              "translation": { "$ref": "#/$defs/vec3" },
+              "scale": { "$ref": "#/$defs/vec3" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "morphs": {
+          "type": "array",
+          "description": "FaceGen/morph sliders; support is implementation-dependent and unverified.",
+          "items": {
+            "type": "object",
+            "required": ["name", "value"],
+            "properties": { "name": { "type": "string" }, "value": { "type": "number" } },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "actor": {
+      "type": "object",
+      "required": ["actorId", "name", "transform"],
+      "properties": {
+        "actorId": { "type": "string" },
+        "name": { "type": "string" },
+        "skeletonAssetId": { "type": "string" },
+        "bodyAssetIds": { "type": "array", "items": { "type": "string" } },
+        "outfitAssetIds": { "type": "array", "items": { "type": "string" } },
+        "weaponAssetIds": { "type": "array", "items": { "type": "string" } },
+        "armorRecord": { "type": "object", "description": "ARMO/variant selection, maps toward Lightbox --armor/--variant/--sex." },
+        "referenceBody": { "enum": ["m", "f", "none"] },
+        "outfitPreset": { "type": "string", "description": "e.g. vault/leathers/radstag in Lightbox terms." },
+        "pose": { "$ref": "#/$defs/pose" },
+        "transform": { "$ref": "#/$defs/transform" },
+        "visible": { "type": "boolean", "default": true }
+      },
+      "additionalProperties": true
+    },
+    "prop": {
+      "type": "object",
+      "required": ["propId", "assetId", "transform"],
+      "properties": {
+        "propId": { "type": "string" },
+        "assetId": { "type": "string" },
+        "transform": { "$ref": "#/$defs/transform" },
+        "visible": { "type": "boolean", "default": true }
+      },
+      "additionalProperties": true
+    },
+    "camera": {
+      "type": "object",
+      "required": ["cameraId", "transform"],
+      "properties": {
+        "cameraId": { "type": "string" },
+        "label": { "type": "string" },
+        "transform": { "$ref": "#/$defs/transform" },
+        "fovYDeg": { "type": "number", "default": 55 },
+        "focalDistance": { "type": "number" },
+        "depthOfField": {
+          "type": "object",
+          "properties": { "enabled": { "type": "boolean" }, "aperture": { "type": "number" }, "blur": { "type": "number" } },
+          "additionalProperties": true
+        },
+        "lightboxPreset": { "type": "string", "description": "Optional mapping to Lightbox camera names: front/back/left/right/three/threefront/top/below/belowfront." },
+        "active": { "type": "boolean", "default": false }
+      },
+      "additionalProperties": true
+    },
+    "light": {
+      "type": "object",
+      "required": ["lightId", "type", "transform"],
+      "properties": {
+        "lightId": { "type": "string" },
+        "type": { "enum": ["omni", "spot", "directional", "ambient"] },
+        "transform": { "$ref": "#/$defs/transform" },
+        "color": { "type": "string", "description": "Hex RGB/RGBA, e.g. #FFDDAA." },
+        "intensity": { "type": "number", "default": 1 },
+        "radius": { "type": "number" },
+        "spotAngleDeg": { "type": "number" },
+        "enabled": { "type": "boolean", "default": true },
+        "lightboxWeather": { "type": "string", "description": "Optional mapping hint to Lightbox lighting preset/WEATHER@HOUR; not a 1:1 replacement for placed lights." }
+      },
+      "additionalProperties": true
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "mode": { "enum": ["void", "lightbox-preset", "cell"], "default": "void" },
+        "lightboxLighting": { "type": "string", "description": "e.g. noon, glowingsea, Clear@15" },
+        "cellEditorId": { "type": "string" },
+        "cellFormId": { "type": "string" },
+        "voidCell": { "type": "string", "description": "Future dedicated studio cell identifier; not implemented." },
+        "background": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}
