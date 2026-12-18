@@ -83,3 +83,10 @@ To check parity, extract the same Main and Textures pair to a clean loose root. 
 ## KC direction (2026-11-09)
 - STAGEnasty moved to the front; focus work on STAGEnasty.
 - Ambitious saved for last (tail-order details pending KC confirmation before checklist files are saved).
+
+## Repository, CI & License
+
+- See [ECOSYSTEM.md](ECOSYSTEM.md) for cross-links to related `KCisSICKnasty` repositories and customized forks.
+- Automated Python/JSON syntax checks run via `.github/workflows/ci.yml`.
+- Built executables (`STAGEnasty.exe`), `build/`, and `dist/` outputs are excluded via `.gitignore`.
+- Licensed under the [MIT License](LICENSE).
